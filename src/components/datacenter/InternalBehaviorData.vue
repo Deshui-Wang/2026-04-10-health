@@ -209,7 +209,7 @@
           <div class="behavior-item"><strong>图书馆借阅:</strong> 过去一月借阅 <span>{{ studentData.library.count }}</span> 本，常借阅 <span>{{ studentData.library.category }}</span> 类书籍。</div>
           <div class="behavior-item"><strong>宿舍出入:</strong> 平均晚归时间 <span>{{ studentData.dorm.lateReturn }}</span>，周末不归次数 <span>{{ studentData.dorm.notReturn }}</span> 次。</div>
           <div class="behavior-item"><strong>校园消费:</strong> 月均消费 <span>{{ studentData.consumption.average }}</span> 元，主要用于 <span>{{ studentData.consumption.majorCategory }}</span>。</div>
-          <div class.="behavior-item"><strong>网络登录:</strong> 日均上网时长 <span>{{ studentData.network.duration }}</span> 小时，活跃时段 <span>{{ studentData.network.activePeriod }}</span>。</div>
+          <div class="behavior-item"><strong>网络登录:</strong> 日均上网时长 <span>{{ studentData.network.duration }}</span> 小时，活跃时段 <span>{{ studentData.network.activePeriod }}</span>。</div>
           <div class="behavior-item"><strong>校内论坛:</strong> 发帖 <span>{{ studentData.forum.posts }}</span> 次，回帖 <span>{{ studentData.forum.replies }}</span> 次。</div>
           <div class="behavior-item"><strong>体育馆/实验室:</strong> 上月进入体育馆 <span>{{ studentData.facilities.gym }}</span> 次，实验室 <span>{{ studentData.facilities.lab }}</span> 次。</div>
         </div>
