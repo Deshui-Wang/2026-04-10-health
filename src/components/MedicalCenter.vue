@@ -279,6 +279,30 @@
 import { ref, onMounted, computed, nextTick } from 'vue';
 import * as echarts from 'echarts';
 
+const physicalExamData = ref([
+  { item: '身高', result: '175 cm', notes: '—' },
+  { item: '体重', result: '65 kg', notes: '—' },
+  { item: '体重指数(BMI)', result: '21.2', notes: '正常' },
+  { item: '血压', result: '112/72 mmHg', notes: '正常范围: 90-140/60-90' },
+  { item: '视力(左)', result: '1.0', notes: '矫正视力: 1.0' },
+  { item: '视力(右)', result: '1.0', notes: '矫正视力: 1.0' },
+  { item: '色觉检查', result: '正常', notes: '—' },
+  { item: '听力', result: '正常', notes: '—' },
+  { item: '心率', result: '72次/分钟', notes: '正常' },
+  { item: '呼吸', result: '18次/分钟', notes: '正常' },
+  { item: '体温', result: '36.5 °C', notes: '正常' },
+]);
+
+const labTestData = ref([
+  { item: '血常规(WBC)', result: '6.2 x10⁹/L', range: '4.0-10.0' },
+  { item: '血红蛋白(Hb)', result: '142 g/L', range: '男: 130-175; 女: 115-150' },
+  { item: '尿常规', result: '正常', range: '—' },
+  { item: '肝功能(ALT)', result: '18 U/L', range: '< 40' },
+  { item: '肾功能(Cr)', result: '75 µmol/L', range: '男: 60-110; 女: 50-90' },
+  { item: '乙肝五项', result: 'HBsAg(-)', range: '阴性, 正常' },
+  { item: '胸透(X光)', result: '未见明显异常', range: '—' },
+]);
+
 const techPalette = {
   obesity: '#00A9FF',
   bmi: '#00C3A9',

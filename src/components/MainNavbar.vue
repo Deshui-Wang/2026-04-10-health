@@ -9,9 +9,8 @@
       <li class="nav-item" :class="{active: currentPath.startsWith('/booking-dashboard')}" @click="goNav('/booking-dashboard')">预约看板</li>
       <li class="nav-item" :class="{active: currentPath.startsWith('/assessment-management')}" @click="goNav('/assessment-management')">心理评估</li>
       <li class="nav-item" :class="{active: currentPath.startsWith('/medical-center')}" @click="goNav('/medical-center')">健康体检</li>
-      <li class="nav-item" :class="{active: currentPath.startsWith('/data-center')}" @click="goNav('/data-center/behavior')">数据中心</li>
       <li class="nav-item" :class="{active: currentPath.startsWith('/knowledge-base')}" @click="goNav('/knowledge-base')">知识库</li>
-      <li class="nav-item" :class="{active: currentPath.startsWith('/health-manager')}" @click="goNav('/health-manager')">健康管家</li>
+
     </ul>
     <div class="nav-user">
       <img src="/pic/student02.png" class="user-avatar" alt="User Avatar" />
