@@ -11,7 +11,7 @@
   "dependencies": {
     "@stagewise-plugins/vue": "^0.5.1",
     "@stagewise/toolbar-vue": "^0.5.1",
-    "echarts": "^6.0.0",
+    "echarts": "^5.5.0",
     "echarts-wordcloud": "^2.1.0",
     "element-plus": "^2.10.3",
     "swiper": "^11.2.10",

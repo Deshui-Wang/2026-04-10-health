@@ -2,17 +2,19 @@
   <div class="main-navbar">
     <div class="nav-left">
       <img src="../assets/logo.ico" class="logo" alt="logo" />
-      <span class="system-title">高校人才成长引擎</span>
+      <span class="system-title">校园生活与健康</span>
     </div>
     <ul class="nav-menu">
-      <li class="nav-item" :class="{active: currentPath === '/Home'}" @click="goNav('/Home')">首页</li>      
-      <li class="nav-item" :class="{active: currentPath === '/data-center'}" @click="goNav('/data-center/behavior')">数据中心</li>      
-      <li class="nav-item" :class="{active: currentPath === '/academic-monitor'}" @click="goNav('/academic-monitor')">学业检测中心</li>
-      <li class="nav-item" :class="{active: currentPath === '/ai'}" @click="goNav('/ai')">智能服务与干预中心</li>
+      <li class="nav-item" :class="{active: currentPath.startsWith('/home')}" @click="goNav('/home')">首页</li>
+      <li class="nav-item" :class="{active: currentPath.startsWith('/booking-dashboard')}" @click="goNav('/booking-dashboard')">预约看板</li>
+      <li class="nav-item" :class="{active: currentPath.startsWith('/assessment-management')}" @click="goNav('/assessment-management')">测评管理</li>
+      <li class="nav-item" :class="{active: currentPath.startsWith('/medical-center')}" @click="goNav('/medical-center')">体检中心</li>
+      <li class="nav-item" :class="{active: currentPath.startsWith('/data-center')}" @click="goNav('/data-center/behavior')">数据中心</li>
+      <li class="nav-item" :class="{active: currentPath.startsWith('/knowledge-base')}" @click="goNav('/knowledge-base')">知识库</li>
+      <li class="nav-item" :class="{active: currentPath.startsWith('/health-manager')}" @click="goNav('/health-manager')">健康管家</li>
     </ul>
     <div class="nav-user">
-      <span class="user-avatar">管</span>
-      <span class="user-name">管理员</span>
+      <img src="/pic/student02.png" class="user-avatar" alt="User Avatar" />
     </div>
   </div>
 </template>
@@ -23,7 +25,7 @@ import { computed, ref } from 'vue'
 
 const router = useRouter()
 const route = useRoute()
-const currentPath = computed(() => route.path)
+const currentPath = computed(() => route.path.toLowerCase())
 
 // 下拉菜单状态
 const showDropdown = ref(false)
@@ -52,14 +54,14 @@ const clearHideTimer = () => {
 <style scoped>
 .main-navbar {
   width: 100%;
-  height: 72px;
-  background: #fff;
+  height: 100px;
+  background: #f5f9f4;
   display: flex;
   align-items: center;
   justify-content: space-between;
   box-shadow: 0 2px 12px rgba(0,0,0,0.06);
   padding: 0 48px;
-  margin-bottom: 16px;
+  margin-bottom: 6px;
 }
 .nav-left {
   display: flex;
@@ -71,9 +73,9 @@ const clearHideTimer = () => {
   margin-right: 16px;
 }
 .system-title {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: bold;
-  color: #2c3e50;
+  color: #7bc476;
 }
 .nav-menu {
   display: flex;
@@ -81,11 +83,11 @@ const clearHideTimer = () => {
   list-style: none;
   margin: 0;
   padding: 0;
-  gap: 36px;
+  gap: 12px;
 }
 .nav-item {
-  font-size: 18px;
-  color: #333;
+  font-size: 16px;
+  color: #666;
   cursor: pointer;
   padding: 8px 18px;
   border-radius: 6px;
@@ -93,8 +95,9 @@ const clearHideTimer = () => {
   position: relative;
 }
 .nav-item.active, .nav-item:hover {
-  background: #f0f5ff;
-  color: #1677ff;
+  background: #e1f3e6;
+  color: #53af4d;
+  font-weight: bold;
 }
 .dropdown {
   position: relative;
@@ -129,8 +132,8 @@ const clearHideTimer = () => {
   transition: all 0.2s;
 }
 .dropdown-item:hover {
-  background-color: #f0f5ff;
-  color: #1677ff;
+  background-color: #e1f3e6;
+  color: #53af4d;
 }
 .nav-user {
   display: flex;
@@ -138,8 +141,8 @@ const clearHideTimer = () => {
   gap: 10px;
 }
 .user-avatar {
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   background: #1677ff;
   color: #fff;
   border-radius: 50%;
@@ -148,6 +151,7 @@ const clearHideTimer = () => {
   justify-content: center;
   font-size: 18px;
   font-weight: bold;
+  object-fit: cover; /* 保证图片不变形 */
 }
 .user-name {
   font-size: 16px;

@@ -1,556 +1,467 @@
 <template>
-  <div class="light-dashboard-container">
-    <header class="dashboard-header-light">
-      <p>AI系统智能化管理学生学业、成长和发展的全过程数据,支持精准画像和个性化指导服务,同时兼顾学校360°了解学生学业的同时也给与学生生活情绪关怀。</p>
-    </header>
+  <div class="home-container">
+    <!-- 第一行 -->
+    <el-card class="box-card calendar-card">
+      <template #header>
+        <div class="card-header">
+          <span>预约日历 & 今日坐诊</span>
+        </div>
+      </template>
+      <div class="calendar-doctorday-wrapper">
+        <div class="calendar-container">
+          <el-calendar v-model="calendarDate" />
+        </div>
+        <el-divider direction="vertical" class="custom-divider" />
+        <div class="doctor-on-duty">
+          <h4>今日坐诊</h4>
+          <img :src="doctorInfo.avatar" :alt="doctorInfo.name" class="doctor-avatar">
+          <p class="doctor-name">{{ doctorInfo.name }}</p>
+          <p class="doctor-title">{{ doctorInfo.title }}</p>
+          <p class="doctor-intro">{{ doctorInfo.intro }}</p>
+        </div>
+      </div>
+    </el-card>
 
-    <div class="dashboard-main-grid-light">
-      <div class="card carousel">
-        <swiper
-          :modules="[Navigation, Pagination, Autoplay]"
-          :slides-per-view="1"
-          :space-between="30"
-          navigation
-          :pagination="{ clickable: true }"
-          loop
-          :autoplay="{
-            delay: 3000,
-            disableOnInteraction: false,
-          }"
-        >
-          <swiper-slide v-for="slide in swiperSlides" :key="slide.img">
-            <img :src="slide.img" :alt="slide.title" class="slide-image">
-            <div class="slide-content">
-              <h3>{{ slide.title }}</h3>
-              <p>{{ slide.description }}</p>
-            </div>
-          </swiper-slide>
-        </swiper>
+    <el-card class="box-card laugh-card">
+      <template #header>
+        <div class="card-header">
+          <span>今日大笑打卡</span>
+        </div>
+      </template>
+      <div class="laugh-content">
+        <p>{{ currentEmoji }}</p>
+        <p :style="{ color: currentPhraseColor }">{{ currentPhrase }}</p>
       </div>
-      <div class="card student-overview">
-        <h2>当前在校学生概况</h2>
-        <div class="overview-content">
-          <div class="school-balance">
-            <div class="balance-label">全校</div>
-            <div class="balance-value">98,179</div>
+      <div class="photo-gallery">
+        <img src="/pic/student01.png" alt="Laugh photo 1">
+        <img src="/pic/student02.png" alt="Laugh photo 2">
+        <img src="/pic/student03.png" alt="Laugh photo 3">
+        <img src="/pic/student04.png" alt="Laugh photo 4">
+        <img src="/pic/student05.png" alt="Laugh photo 5">
+      </div>
+    </el-card>
+
+    <!-- 第二行 -->
+    <el-card class="box-card rope-skipping-card">
+      <template #header>
+        <div class="card-header">
+          <span>跳绳榜</span>
+        </div>
+      </template>
+      <div class="ranking-list">
+        <div v-for="user in ropeSkippingRankings" :key="user.id" class="user-item">
+          <img :src="user.avatar" :alt="user.name" class="avatar">
+          <span class="name">{{ user.name }}</span>
+          <span class="data">{{ user.data }} 个/分钟</span>
+        </div>
+      </div>
+      <el-divider />
+    </el-card>
+
+    <div class="other-rankings">
+      <el-card v-for="ranking in otherRankings" :key="ranking.title" class="box-card ranking-card">
+        <template #header>
+          <div class="card-header">
+            <span>{{ ranking.title }}</span>
           </div>
-          <div class="overview-details">
-            <div class="detail-item">
-              <span>毕业</span>
-              <strong>6187</strong>
-            </div>
-            <div class="detail-item">
-              <span>新招</span>
-              <strong>11046</strong>
-            </div>
+        </template>
+        <div class="ranking-list-small">
+          <div v-for="user in ranking.data" :key="user.id" class="user-item-small">
+            <img :src="user.avatar" :alt="user.name" class="avatar-small">
+            <span>{{ user.name }}</span>
           </div>
         </div>
-      </div>
-      <div class="card employment-trends">
-        <div class="trends-header">
-            <h2>毕业生就业趋势</h2>
-            <div class="year-selector">
-                <button 
-                    v-for="year in yearButtons" 
-                    :key="year" 
-                    class="year-btn"
-                    :class="{ active: activeYear === year }"
-                    @click="activeYear = year">
-                    {{ year }}
-                </button>
-            </div>
-        </div>
-        <div ref="employmentChart" style="width: 100%; height: 300px;"></div>
-      </div>
-      <div class="card top-companies">
-        <h2>名企校招TOP榜</h2>
-        <ul class="company-list">
-          <li v-for="company in topCompanies" :key="company.name" class="company-item">
-            <img :src="company.logo" :alt="company.name" class="company-logo">
-            <div class="company-info">
-              <span class="company-name">{{ company.name }}</span>
-              <span class="company-location">{{ company.location }}</span>
-            </div>
-            <span class="company-salary">{{ company.salary }}</span>
-          </li>
-        </ul>
-      </div>
-      <div class="card major-industry-matching">
-        <h2>专业就业匹配</h2>
-        <div ref="matchingChart" style="width: 100%; height: 260px;"></div>
-      </div>
-      <div class="card risk-warning">
-        <h2>风险预警指数</h2>
-        <div ref="riskChart" style="width: 100%; height: 200px;"></div>
-        <div class="risk-tags">
-            <span class="tag">网瘾</span>
-            <span class="tag">网游</span>
-            <span class="tag">社交弱</span>
-        </div>
-      </div>
+      </el-card>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import * as echarts from 'echarts'
-import { Swiper, SwiperSlide } from 'swiper/vue'
-import { Navigation, Pagination, Autoplay } from 'swiper/modules'
-import 'swiper/css'
-import 'swiper/css/navigation'
-import 'swiper/css/pagination'
+import { ref, onMounted, onUnmounted } from 'vue';
+import { ElCalendar, ElCard, ElButton, ElDivider } from 'element-plus';
 
-const employmentChart = ref(null)
-const matchingChart = ref(null)
-const riskChart = ref(null)
-const activeYear = ref('2025')
-const yearButtons = ['2023', '2024', '2025', '2026预测']
+const calendarDate = ref(new Date());
 
-const topCompanies = ref([
-  { name: '腾讯 - 人工智能体验师', location: '深圳', salary: '18K', logo: '/pic/tengxun.png' },
-  { name: '华为 - UI设计师', location: '北京', salary: '12K', logo: '/pic/hw.png' },
-  { name: '京东 - 电商运营', location: '北京', salary: '15K', logo: '/pic/jd.png' }
-]);
-
-const swiperSlides = ref([
-  { img: '/pic/banner1.png', title: '智能引导，助力成长', description: '基于学生数据，提供个性化的学业和职业发展建议。' },
-  { img: '/pic/banner2.png', title: '全面覆盖，精准预警', description: '实时监控学业风险，及时发现并介入，保障学生顺利毕业。' },
-  { img: '/pic/banner3.jpeg', title: '数据驱动，科学决策', description: '为教学管理提供数据支持，优化资源配置，提升教学质量。' }
-]);
-
-onMounted(() => {
-  initEmploymentChart()
-  initMatchingChart()
-  initRiskChart()
+// --- 新增：坐诊医生信息 ---
+const doctorInfo = ref({
+  name: '王建明',
+  title: '高级健康管理师 | 心理咨询师',
+  avatar: '/pic/doctor.png',
+  intro: '擅长运动营养学、体重管理及常见心理问题疏导，为您提供科学、个性化的健康指导。'
 });
 
-function initRiskChart() {
-    const chart = echarts.init(riskChart.value);
-    const option = {
-        series: [
-            {
-                type: 'gauge',
-                center: ['50%', '60%'],
-                startAngle: 200,
-                endAngle: -20,
-                min: 0,
-                max: 10,
-                splitNumber: 10,
-                progress: {
-                    show: true,
-                    width: 18,
-                    itemStyle: {
-                        color: '#5856d6'
-                    }
-                },
-                axisLine: {
-                    lineStyle: {
-                        width: 18,
-                        color: [[1, '#f0f2f5']]
-                    }
-                },
-                axisTick: { show: false },
-                splitLine: { show: false },
-                axisLabel: { show: false },
-                pointer: { show: false },
-                detail: {
-                    valueAnimation: true,
-                    fontSize: 30,
-                    fontWeight: 'bold',
-                    color: 'white',
-                    backgroundColor: '#333',
-                    borderRadius: 20,
-                    padding: [6, 12],
-                    offsetCenter: [0, '-15%']
-                },
-                data: [{
-                    value: 6.7
-                }]
-            }
-        ]
-    };
-    chart.setOption(option);
-}
+// --- 为打卡模块准备动态内容 ---
+const emojis = ['🤣', '😂', '😄', '😊', '😆', '😁', '😜'];
+const phrases = [
+  '今天，你笑了吗？',
+  '保持微笑，活力满分！',
+  '笑一笑，十年少。',
+  '分享一个开心的瞬间吧！',
+  '好心情，从大笑开始！',
+  '又是元气满满的一天！'
+];
+const colors = ['#53af4d', '#2db7f5', '#ff9900', '#f56c6c', '#722ed1', '#eb2f96']; // 预设的颜色池
 
-function initMatchingChart() {
-    const chart = echarts.init(matchingChart.value);
-    const option = {
-        series: {
-            type: 'sankey',
-            layout: 'none',
-            emphasis: {
-                focus: 'adjacency'
-            },
-            nodeAlign: 'right',
-            data: [
-                { name: '设计\n艺术设计', itemStyle: { color: '#ff7eb9' } },
-                { name: '新媒体运营', itemStyle: { color: '#ff7eb9' } },
-                { name: '财经\n商贸', itemStyle: { color: '#7e7eff' } },
-                { name: '国际贸易', itemStyle: { color: '#7e7eff' } },
-                { name: '电子商务', itemStyle: { color: '#7e7eff' } },
-                
-                { name: '主播网红', itemStyle: { color: '#5ac8fa' } },
-                { name: 'MCN公司', itemStyle: { color: '#5ac8fa' } },
-                { name: '电商运营', itemStyle: { color: '#5856d6' } },
-                { name: '电商公司', itemStyle: { color: '#5856d6' } },
-                { name: 'UI设计', itemStyle: { color: '#ff9500' } },
-                { name: '广告公司', itemStyle: { color: '#ff9500' } }
-            ],
-            links: [
-                { source: '设计\n艺术设计', target: '主播网红', value: 8 },
-                { source: '设计\n艺术设计', target: 'UI设计', value: 10 },
-                { source: '新媒体运营', target: 'MCN公司', value: 12 },
-                { source: '财经\n商贸', target: '电商运营', value: 15 },
-                { source: '国际贸易', target: '电商公司', value: 9 },
-                { source: '电子商务', target: '电商公司', value: 20 },
-            ],
-            lineStyle: {
-                color: 'gradient',
-                curveness: 0.5,
-                opacity: 0.5
-            },
-            label: {
-                color: '#333',
-                fontSize: 12,
-            },
-            itemStyle: {
-                borderWidth: 0,
-            },
-        }
-    };
-    chart.setOption(option);
-}
+const currentEmoji = ref(emojis[0]);
+const currentPhrase = ref(phrases[0]);
+const currentPhraseColor = ref(colors[0]); // 新增：当前短语颜色的响应式变量
+let textInterval = null;
 
-function initEmploymentChart() {
-  const chart = echarts.init(employmentChart.value);
-  const option = {
-    tooltip: {
-      trigger: 'axis',
-      formatter: (params) => {
-        const item = params[0];
-        return `<strong>${item.name}</strong><br/>平均薪资: ¥${item.value.toLocaleString()}`;
-      }
-    },
-    xAxis: {
-      type: 'category',
-      data: ['财务', '金融', '人工智能', '设计', '计算机', '商务'],
-      axisLine: { show: false },
-      axisTick: { show: false },
-      axisLabel: { color: '#666' }
-    },
-    yAxis: {
-      type: 'value',
-      axisLabel: {
-        formatter: '¥ {value}k',
-        color: '#666'
-      },
-      splitLine: {
-        lineStyle: {
-          color: '#e0e6f1'
-        }
-      }
-    },
-    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
-    series: [
-      {
-        name: '就业趋势',
-        type: 'line',
-        smooth: true,
-        data: [8, 10, 18, 12, 15, 9],
-        showSymbol: false,
-        lineStyle: {
-          color: '#34c759',
-          width: 3
-        },
-        areaStyle: {
-            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
-                offset: 0,
-                color: 'rgba(52, 199, 89, 0.3)'
-            }, {
-                offset: 1,
-                color: 'rgba(52, 199, 89, 0)'
-            }])
-        },
-        markPoint: {
-          data: [
-            { 
-              name: '最高点',
-              type: 'max',
-              itemStyle: { color: '#34c759' },
-              label: {
-                show: true,
-                position: 'top',
-                formatter: '就业后平均薪资2万;\n目前求职中占比37%',
-                backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                padding: [8, 12],
-                borderRadius: 6,
-                color: '#333',
-                borderColor: '#e0e6f1',
-                borderWidth: 1
-              }
-            }
-          ],
-          symbol: 'circle',
-          symbolSize: 10,
-        }
-      }
+const updateLaughCardText = () => {
+  const randomEmojiIndex = Math.floor(Math.random() * emojis.length);
+  const randomPhraseIndex = Math.floor(Math.random() * phrases.length);
+  const randomColorIndex = Math.floor(Math.random() * colors.length); // 新增：随机颜色索引
+
+  currentEmoji.value = emojis[randomEmojiIndex];
+  currentPhrase.value = phrases[randomPhraseIndex];
+  currentPhraseColor.value = colors[randomColorIndex]; // 新增：更新颜色
+};
+
+onMounted(() => {
+  // 每3秒更新一次文本和颜色
+  textInterval = setInterval(updateLaughCardText, 3000);
+});
+
+onUnmounted(() => {
+  // 组件销毁时清除定时器
+  if (textInterval) {
+    clearInterval(textInterval);
+  }
+});
+// --- 动态内容结束 ---
+
+
+// 生成模拟头像
+const generateAvatar = (id) => `https://placehold.co/60x60/a2e9a5/333333?text=${id}`;
+
+// 跳绳榜数据
+const ropeSkippingRankings = ref([
+  { id: 1, name: '陈超越', data: 210, avatar: generateAvatar('C') },
+  { id: 2, name: '王活力', data: 205, avatar: generateAvatar('W') },
+  { id: 3, name: '李坚持', data: 198, avatar: generateAvatar('L') },
+  { id: 4, name: '张飞跃', data: 195, avatar: generateAvatar('Z') },
+  { id: 5, name: '赵轻松', data: 189, avatar: generateAvatar('Z') },
+]);
+
+// 活动通知
+const notifications = ref([
+  { id: 1, title: '春季跳绳挑战赛开始报名啦！' },
+  { id: 2, title: '周末健康跑，不见不散' },
+  { id: 3, title: '【通知】体育馆羽毛球场地本周维修' },
+]);
+
+// 其他排行榜数据
+const otherRankings = ref([
+  {
+    title: '跑步榜🏃‍♀️',
+    data: [
+      { id: 1, name: '孙风速', avatar: generateAvatar('S') },
+      { id: 2, name: '周耐力', avatar: generateAvatar('Z') },
+      { id: 3, name: '吴飞毛腿', avatar: generateAvatar('W') },
     ]
-  };
-  chart.setOption(option);
-}
+  },
+  {
+    title: '骑行榜🚲',
+    data: [
+      { id: 1, name: '郑远方', avatar: generateAvatar('Z') },
+      { id: 2, name: '冯如风', avatar: generateAvatar('F') },
+      { id: 3, name: '朱链条', avatar: generateAvatar('Z') },
+    ]
+  },
+  {
+    title: '游泳榜🏊‍♀️',
+    data: [
+      { id: 1, name: '蒋破浪', avatar: generateAvatar('J') },
+      { id: 2, name: '卫水花', avatar: generateAvatar('W') },
+      { id: 3, name: '何自如', avatar: generateAvatar('H') },
+    ]
+  },
+    {
+    title: '球类榜🏀⚽️🏸🎾🏓🏐',
+    data: [
+      { id: 1, name: '钱掌控', avatar: generateAvatar('Q') },
+      { id: 2, name: '沈精准', avatar: generateAvatar('S') },
+      { id: 3, name: '韩旋风', avatar: generateAvatar('H') },
+    ]
+  }
+]);
+
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
-
-.light-dashboard-container {
-  background-color: #f7f8fa;
-  color: #333;
-  min-height: 100vh;
-  padding: 24px;
-  font-family: 'Poppins', sans-serif;
-  margin: auto;
-  width: 100vw;
-  max-width: 1440px;
-}
-
-.dashboard-header-light p {
-  font-size: 1rem;
-  color: #555;
-  margin: 20px auto;
-  text-align: center;
-}
-
-.dashboard-main-grid-light {
+.home-container {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: auto auto auto;
-  gap: 24px;
-  grid-template-areas:
-    "carousel carousel carousel"
-    "overview trends trends"
-    "top-companies matching risk";
-  padding: 0 48px;
-}
-
-.card {
-  background: #fff;
-  border: 1px solid #e0e6f1;
-  border-radius: 12px;
-  padding: 24px;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-}
-
-.card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.08);
-}
-
-.carousel {
-  grid-area: carousel;
-  padding: 0;
-  border: none;
-  box-shadow: none;
-  background: transparent;
-}
-
-.slide-image {
-  width: 100%;
-  height: 300px;
-  object-fit: cover;
-  border-radius: 12px;
-}
-
-.slide-content {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
-  color: white;
-  background-color: rgba(0, 0, 0, 0.5);
-  padding: 10px 15px;
-  border-radius: 8px;
-}
-
-.card h2 {
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 16px;
-}
-
-.student-overview {
-  grid-area: overview;
-}
-
-.overview-content {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.school-balance {
-  background: linear-gradient(135deg, #dff5e3, #fcfcfc);
-  border-radius: 12px;
+  grid-template-columns: 1fr 1fr; /* 改为两列等宽布局 */
+  gap: 20px;
   padding: 20px;
-  text-align: left;
-  color: white;
-  height: 250px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  background-color: #fff; /* 整体浅色背景 */
+  max-width: 1366px;
+  width: 100%;
+  margin:auto;
 }
 
-.balance-label {
-  font-size: 14px;
-  gap: 10px;
-  color: #000;
+/* 移除了 left-section 和 right-section 的样式 */
+
+.box-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
 }
 
-.balance-value {
-  font-size: 48px;
-  font-weight: bold;
-  line-height: 2;
-  color: #000;
+.box-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
 }
 
-.overview-details {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 20px;
-  gap: 16px;
-}
-
-.detail-item {
-  background-color: #fff0e640;
-  border-radius: 8px;
-  padding: 10px 15px;
+.card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-grow: 1;
-}
-
-.detail-item span {
-  font-size: 14px;
-  color: #333;
-}
-
-.detail-item strong {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: bold;
   color: #333;
+  padding: 2px 10px 10px;
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
 
-.employment-trends {
-  grid-area: trends;
-}
-
-.trends-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-}
-
-.year-selector {
-    background-color: #f0f2f5;
-    border-radius: 8px;
-    display: flex;
-    padding: 4px;
-}
-
-.year-btn {
-    background-color: transparent;
-    border: none;
-    color: #666;
-    padding: 6px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: background-color 0.3s, color 0.3s;
-}
-
-.year-btn.active {
-    background-color: #5856d6;
-    color: white;
-    font-weight: bold;
-}
-
-.top-companies {
-  grid-area: top-companies;
-}
-
-.company-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  height: 100%;
+/* 日历卡片 */
+· {
   display: flex;
   flex-direction: column;
-  /* justify-content: space-around; */
+}
+
+.calendar-card :deep(.el-card__body) {
+  flex-grow: 1;
+  padding: 0;
+  display: flex; /* 让内部wrapper也能flex */
+  padding: 8px 12px;
+}
+
+.calendar-doctorday-wrapper {
+  display: flex;
+  width: 100%;
+}
+
+.calendar-container {
+  flex: 2; /* 日历占2份 */
+  min-width: 0;
+    .el-button-group{
+      display: flex;
+      gap: 10px;
+    }
+}
+
+.custom-divider {
+  height: auto;
+  margin: 0 20px;
+}
+
+.doctor-on-duty {
+  flex: 1; /* 医生信息占1份 */
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background-color: #f5f9f4;
+  border-radius: 0 0 12px 0; /* 右下角圆角 */
+}
+
+.doctor-on-duty h4 {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.doctor-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 10px;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.doctor-name {
+  font-size: 18px;
+  font-weight: bold;
+  margin: 10px 0 5px;
+}
+
+.doctor-title {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 15px;
+}
+
+.doctor-intro {
+  font-size: 13px;
+  color: #888;
+  line-height: 1.6;
+}
+
+
+.calendar-card :deep(.el-calendar) {
+  height: 100%;
+}
+
+.calendar-card :deep(.el-calendar__header) {
+  border-bottom: none;
+  padding: 12px 20px;
+}
+.calendar-card :deep(.el-calendar__body) {
+  padding: 0 18px 12px;
+}
+.calendar-card :deep(.el-calendar-table .el-calendar-day) {
+    /* 移除固定高度，让其自适应 */
+    height: auto;
+    padding: 8px 12px;
+}
+
+
+/* 打卡卡片 */
+.laugh-card .laugh-content {
+  text-align: center;
+  padding: 20px 0;
+}
+.laugh-card .laugh-content p:first-child {
+  font-size: 60px;
+  margin: 0;
+}
+.laugh-card .laugh-content p:last-child {
+  font-size: 16px;
+  color: #666;
+  margin-top: 10px;
+  margin-bottom: 20px; /* 为照片库留出空间 */
+}
+
+/* 照片墙 */
+.photo-gallery {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  padding-bottom: 20px;
+}
+
+.photo-gallery img {
+  width: 100px;
+  height: 100px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 2px solid #e1f3e6;
+  animation: sway-and-scale 4s ease-in-out infinite; /* 应用动画 */
+}
+
+/* 为每张图片设置不同的动画延迟和时长，显得更自然 */
+.photo-gallery img:nth-child(2) {
+  animation-delay: -0.5s;
+  animation-duration: 3.8s;
+}
+.photo-gallery img:nth-child(3) {
+  animation-delay: -1.2s;
+  animation-duration: 4.2s;
+}
+.photo-gallery img:nth-child(4) {
+  animation-delay: -0.8s;
+  animation-duration: 3.6s;
+}
+.photo-gallery img:nth-child(5) {
+  animation-delay: -1.8s;
+  animation-duration: 4.5s;
+}
+
+
+/* 定义晃动和缩放的动画 */
+@keyframes sway-and-scale {
+  0%, 100% {
+    transform: rotate(-4deg) scale(0.95);
+  }
+  50% {
+    transform: rotate(4deg) scale(1.05);
+  }
+}
+
+/* 跳绳榜 */
+.ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px;
+}
+.user-item {
+  display: flex;
+  align-items: center;
   gap: 15px;
 }
-
-.company-item {
-  display: flex;
-  align-items: center;
-  background-color: #f7f8fa;
-  padding: 12px;
-  border-radius: 10px;
+.avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
 }
-
-.company-logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  margin-right: 15px;
-  object-fit: contain;
-}
-
-.company-info {
+.name {
   flex-grow: 1;
+  font-size: 16px;
+  font-weight: 500;
+}
+.data {
+  font-size: 16px;
+  font-weight: bold;
+  color: #53af4d;
 }
 
-.company-name {
-  display: block;
-  color: #333;
-  font-weight: 500;
+/* 活动通知 */
+.activity-notifications h4 {
+  font-size: 16px;
+  padding: 20px;
+}
+.activity-notifications ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 20px;
+}
+.activity-notifications li {
+  color: #666;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.activity-notifications li:hover {
+  color: #53af4d;
+}
+
+/* 其他排行榜 */
+.other-rankings {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.ranking-list-small {
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0;
+  padding-bottom: 20px;
+}
+
+.user-item-small {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
 }
 
-.company-location {
-  font-size: 12px;
-  color: #666;
-}
-
-.company-salary {
-  font-weight: bold;
-  color: #ff9500;
-  font-size: 16px;
-}
-
-.major-industry-matching {
-  grid-area: matching;
-}
-
-.risk-warning {
-  grid-area: risk;
-  text-align: center;
-}
-
-.risk-tags {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: -20px;
-}
-
-.tag {
-    background-color: #333;
-    border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 14px;
-    color: white;
+.avatar-small {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 </style> 

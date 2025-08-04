@@ -22,9 +22,19 @@ import RecruitData from './components/datacenter/RecruitData.vue'
 import InternData from './components/datacenter/InternData.vue'
 import StudentBehaviorData from './components/datacenter/StudentBehaviorData.vue'
 
+// 导入新的页面组件
+import BookingDashboard from './components/BookingDashboard.vue'
+import AssessmentManagement from './components/AssessmentManagement.vue'
+import MedicalCenter from './components/MedicalCenter.vue'
+// import DataCenter from './components/DataCenter.vue' // 已存在
+import KnowledgeBase from './components/KnowledgeBase.vue'
+import HealthManager from './components/HealthManager.vue'
+import Leaderboard from './components/Leaderboard.vue'
+
+
 const routes = [
   { path: '/', redirect: '/data-center/behavior' },
-  { path: '/Home', component: Home },
+  { path: '/home', component: Home }, // 修改了路径以保持一致
   {
     path: '/data-center',
     component: DataCenter,
@@ -44,11 +54,27 @@ const routes = [
   { path: '/student-academic/:id', component: StudentAcademicDetail },
   { path: '/student-behavior', component: StudentBehaviorData },
   { path: '/life', component: Life },
-  { path: '/ai', component: IntelligentService }
+  { path: '/ai', component: IntelligentService },
+
+  // 添加新的路由
+  { path: '/booking-dashboard', name: 'BookingDashboard', component: BookingDashboard },
+  { path: '/assessment-management', name: 'AssessmentManagement', component: AssessmentManagement },
+  { path: '/medical-center', name: 'MedicalCenter', component: MedicalCenter },
+  // DataCenter 路由已存在，此处不再重复添加
+  { path: '/knowledge-base', name: 'KnowledgeBase', component: KnowledgeBase },
+  { path: '/health-manager', name: 'HealthManager', component: HealthManager },
+  { path: '/leaderboard', name: 'Leaderboard', component: Leaderboard },
 ]
 const router = createRouter({
   history: createWebHistory(),
   routes
 })
+import 'element-plus/dist/index.css'
+import ElementPlus from 'element-plus'
+import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
 
-createApp(App).use(router).mount('#app')
+
+
+createApp(App).use(ElementPlus, {
+  locale: zhCn,
+}).use(router).mount('#app')

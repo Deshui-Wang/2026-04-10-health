@@ -36,5 +36,11 @@ header {
     place-items: flex-start;
     flex-wrap: wrap;
   }
+
+  app_main{
+    margin: auto;
+    width: 100%;
+    max-width: 1366px;
+  }
 }
 </style>
