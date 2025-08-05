@@ -1,10 +1,14 @@
 <script setup>
 import MainNavbar from './components/MainNavbar.vue'
-// 路由模式下无需直接引入 Home
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+const showNavbar = computed(() => route.path !== '/student-dashboard')
 </script>
 
 <template>
-  <MainNavbar />
+  <MainNavbar v-if="showNavbar" />
   <div class="app_main">
     <router-view :key="$route.fullPath" />
   </div>

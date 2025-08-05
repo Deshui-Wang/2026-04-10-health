@@ -8,7 +8,7 @@ import BookingDashboard from './components/BookingDashboard.vue'
 import AssessmentManagement from './components/AssessmentManagement.vue'
 import MedicalCenter from './components/MedicalCenter.vue'
 import KnowledgeBase from './components/KnowledgeBase.vue'
-
+import StudentDashboard from './components/StudentDashboard.vue'
 
 
 const routes = [
@@ -20,6 +20,7 @@ const routes = [
   { path: '/assessment-management', name: 'AssessmentManagement', component: AssessmentManagement },
   { path: '/medical-center', name: 'MedicalCenter', component: MedicalCenter },
   { path: '/knowledge-base', name: 'KnowledgeBase', component: KnowledgeBase },
+  { path: '/student-dashboard', name: 'StudentDashboard', component: StudentDashboard },
 
 ]
 const router = createRouter({

@@ -1,51 +1,52 @@
 <template>
   <div class="main-navbar">
     <div class="nav-left">
-      <img src="../assets/logo.ico" class="logo" alt="logo" />
-      <span class="system-title">校园生活与健康</span>
+      <img src="../assets/logo.png" class="logo" alt="logo"/>
+      <div class="title-container">
+        <span class="main-title">
+          <span class="char1">晴</span><span class="char2">天</span><span class="char3">网</span>
+        </span>
+        <span class="subtitle">关注校园生活与健康</span>
+      </div>
     </div>
     <ul class="nav-menu">
       <li class="nav-item" :class="{active: currentPath.startsWith('/home')}" @click="goNav('/home')">首页</li>
-      <li class="nav-item" :class="{active: currentPath.startsWith('/booking-dashboard')}" @click="goNav('/booking-dashboard')">预约看板</li>
-      <li class="nav-item" :class="{active: currentPath.startsWith('/assessment-management')}" @click="goNav('/assessment-management')">心理评估</li>
-      <li class="nav-item" :class="{active: currentPath.startsWith('/medical-center')}" @click="goNav('/medical-center')">健康体检</li>
-      <li class="nav-item" :class="{active: currentPath.startsWith('/knowledge-base')}" @click="goNav('/knowledge-base')">知识库</li>
-
+      <li class="nav-item" :class="{active: currentPath.startsWith('/booking-dashboard')}"
+          @click="goNav('/booking-dashboard')">预约看板
+      </li>
+      <li class="nav-item" :class="{active: currentPath.startsWith('/assessment-management')}"
+          @click="goNav('/assessment-management')">心理评估
+      </li>
+      <li class="nav-item" :class="{active: currentPath.startsWith('/medical-center')}" @click="goNav('/medical-center')">
+        健康体检
+      </li>
+      <li class="nav-item" :class="{active: currentPath.startsWith('/knowledge-base')}"
+          @click="goNav('/knowledge-base')">知识库
+      </li>
+      <li class="nav-item" :class="{active: currentPath.startsWith('/student-dashboard')}"
+          @click="goNav('/student-dashboard')">进入安好
+      </li>
     </ul>
     <div class="nav-user">
-      <img src="/pic/student02.png" class="user-avatar" alt="User Avatar" />
+      <img src="/pic/student02.png" class="user-avatar" alt="User Avatar"/>
     </div>
   </div>
 </template>
 
 <script setup>
-import { useRouter, useRoute } from 'vue-router'
-import { computed, ref } from 'vue'
+import {useRouter, useRoute} from 'vue-router'
+import {computed, ref} from 'vue'
 
 const router = useRouter()
 const route = useRoute()
 const currentPath = computed(() => route.path.toLowerCase())
 
-// 下拉菜单状态
-const showDropdown = ref(false)
-let hideTimer = null
-
 // 导航函数
 const goNav = (path) => {
-  if (route.path !== path) router.push(path)
-}
-
-// 下拉菜单控制函数
-const startHideTimer = () => {
-  hideTimer = setTimeout(() => {
-    showDropdown.value = false
-  }, 300) // 300ms延迟，给用户足够时间移动到子菜单
-}
-
-const clearHideTimer = () => {
-  if (hideTimer) {
-    clearTimeout(hideTimer)
-    hideTimer = null
+  if (path === '/student-dashboard') {
+    window.open(router.resolve(path).href, '_blank');
+  } else if (route.path !== path) {
+    router.push(path);
   }
 }
 </script>
@@ -58,24 +59,49 @@ const clearHideTimer = () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
   padding: 0 48px;
   margin-bottom: 6px;
 }
+
 .nav-left {
   display: flex;
   align-items: center;
 }
+
 .logo {
   width: 48px;
   height: 48px;
   margin-right: 16px;
 }
-.system-title {
+
+.title-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.main-title {
   font-size: 24px;
   font-weight: bold;
-  color: #7bc476;
 }
+
+.main-title .char1 {
+  color: #f27171;
+}
+
+.main-title .char2 {
+  color: #7bd4f7;
+}
+
+.main-title .char3 {
+  color: #ffd700;
+}
+
+.subtitle {
+  font-size: 16px;
+  color: #53af4d;
+}
+
 .nav-menu {
   display: flex;
   align-items: center;
@@ -84,6 +110,7 @@ const clearHideTimer = () => {
   padding: 0;
   gap: 12px;
 }
+
 .nav-item {
   font-size: 16px;
   color: #666;
@@ -93,52 +120,19 @@ const clearHideTimer = () => {
   transition: background 0.2s, color 0.2s;
   position: relative;
 }
+
 .nav-item.active, .nav-item:hover {
   background: #e1f3e6;
   color: #53af4d;
   font-weight: bold;
 }
-.dropdown {
-  position: relative;
-}
-.dropdown-content {
-  position: absolute;
-  background-color: #fff;
-  min-width: 180px;
-  box-shadow: 0 8px 16px rgba(0,0,0,0.1);
-  border-radius: 6px;
-  padding: 8px 0;
-  z-index: 101;
-  top: 100%;
-  left: 0;
-  margin-top: 8px;
-}
-.dropdown-content::before {
-  content: '';
-  position: absolute;
-  top: -20px;
-  left: 0;
-  right: 0;
-  height: 20px;
-  background: transparent;
-}
-.dropdown-item {
-  color: #333;
-  padding: 10px 16px;
-  text-decoration: none;
-  display: block;
-  font-size: 16px;
-  transition: all 0.2s;
-}
-.dropdown-item:hover {
-  background-color: #e1f3e6;
-  color: #53af4d;
-}
+
 .nav-user {
   display: flex;
   align-items: center;
   gap: 10px;
 }
+
 .user-avatar {
   width: 42px;
   height: 42px;
@@ -152,12 +146,16 @@ const clearHideTimer = () => {
   font-weight: bold;
   object-fit: cover; /* 保证图片不变形 */
 }
-.user-name {
-  font-size: 16px;
-  color: #333;
-}
+
 @media (max-width: 900px) {
-  .main-navbar { flex-direction: column; height: auto; padding: 0 8px; }
-  .nav-menu { gap: 12px; }
+  .main-navbar {
+    flex-direction: column;
+    height: auto;
+    padding: 0 8px;
+  }
+
+  .nav-menu {
+    gap: 12px;
+  }
 }
 </style> 
