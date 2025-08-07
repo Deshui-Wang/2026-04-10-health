@@ -2,7 +2,7 @@ import './assets/main.css'
 
 import { createApp } from 'vue'
 import App from './App.vue'
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHashHistory } from 'vue-router'
 import Home from './components/Home.vue'
 import BookingDashboard from './components/BookingDashboard.vue'
 import AssessmentManagement from './components/AssessmentManagement.vue'
@@ -12,7 +12,7 @@ import StudentDashboard from './components/StudentDashboard.vue'
 
 
 const routes = [
-  { path: '/', redirect: '/home' },
+  { path: '/', redirect: '/Home' },
   { path: '/home', component: Home }, // 修改了路径以保持一致
 
   // 添加新的路由
@@ -24,7 +24,7 @@ const routes = [
 
 ]
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHashHistory(),
   routes
 })
 import 'element-plus/dist/index.css'
