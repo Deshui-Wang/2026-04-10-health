@@ -3,22 +3,22 @@
     <!-- Part 1: Health Metrics Trend Chart -->
     <el-card class="box-card overview-section">
       <template #header>
-        <span>群体健康趋势</span>
+        <span>群体心理与健康趋势</span>
       </template>
       <el-tabs v-model="activeTabName" @tab-click="handleTabClick">
-        <el-tab-pane label="肥胖" name="obesity">
+        <el-tab-pane label="情绪气象" name="emotion">
+          <div id="chart-emotion" class="chart"></div>
+        </el-tab-pane>
+        <el-tab-pane label="压力水平" name="stress">
+          <div id="chart-stress" class="chart"></div>
+        </el-tab-pane>
+        <el-tab-pane label="肥胖指数" name="obesity">
           <div id="chart-obesity" class="chart"></div>
         </el-tab-pane>
-        <el-tab-pane label="体脂BMI" name="bmi">
-          <div id="chart-bmi" class="chart"></div>
+        <el-tab-pane label="睡眠障碍" name="insomnia">
+          <div id="chart-insomnia" class="chart"></div>
         </el-tab-pane>
-        <el-tab-pane label="血压" name="bloodPressure">
-          <div id="chart-bloodPressure" class="chart"></div>
-        </el-tab-pane>
-        <el-tab-pane label="脂肪肝" name="fattyLiver">
-          <div id="chart-fattyLiver" class="chart"></div>
-        </el-tab-pane>
-        <el-tab-pane label="视力" name="vision">
+        <el-tab-pane label="视力保护" name="vision">
           <div id="chart-vision" class="chart"></div>
         </el-tab-pane>
       </el-tabs>
@@ -28,16 +28,21 @@
     <el-card class="box-card list-section">
       <template #header>
         <div class="card-header">
-          <span>体检报告</span>
+          <span>身心综合感测报告</span>
         </div>
       </template>
       <el-table :data="pagedTableData" style="width: 100%">
-        <el-table-column prop="reportId" label="报告编号" ></el-table-column>
-        <el-table-column prop="studentId" label="学生学号" ></el-table-column>
-        <el-table-column prop="studentName" label="学生姓名" width="100"></el-table-column>
-        <el-table-column prop="gender" label="性别" width="100"></el-table-column>
-        <el-table-column prop="age" label="年龄" width="100"></el-table-column>
-        <el-table-column prop="examDate" label="体检日期" width="130"></el-table-column>
+        <el-table-column prop="reportId" label="报告编号" width="100"></el-table-column>
+        <el-table-column prop="studentId" label="学号"></el-table-column>
+        <el-table-column prop="studentName" label="姓名" width="100"></el-table-column>
+        <el-table-column label="心灵预警" width="120" align="center">
+          <template #default="scope">
+            <el-tag :type="getWarningType(scope.row.riskLevel)" effect="dark" round>
+              {{ scope.row.riskLevel }} 风险
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="examDate" label="感测日期" width="130"></el-table-column>
         <el-table-column label="睡眠记录" width="120">
           <template #default="scope">
             <el-button type="text" size="small" @click="viewSleepLog(scope.row)" :disabled="!scope.row.hasSleepData">查看</el-button>
@@ -304,8 +309,9 @@ const labTestData = ref([
 ]);
 
 const techPalette = {
+  emotion: '#FF4F6B', // 红色代表情绪关注
+  stress: '#FFB627', // 黄色代表压力
   obesity: '#00A9FF',
-  bmi: '#00C3A9',
   bloodPressure: '#8A4FFF',
   fattyLiver: '#FFB627',
   vision: '#FF4F6B',
@@ -320,15 +326,15 @@ const sleepPalette = {
 
 
 // Part 1: Health Metrics Trend Chart
-const activeTabName = ref('obesity');
+const activeTabName = ref('emotion');
 const chartInstances = {};
 
 const chartData = {
-  obesity: { name: '肥胖', data: [120, 132, 101, 134, 90, 230, 210] },
-  bmi: { name: '体脂BMI', data: [220, 182, 191, 234, 290, 330, 310] },
-  bloodPressure: { name: '血压', data: [150, 232, 201, 154, 190, 330, 410] },
-  fattyLiver: { name: '脂肪肝', data: [82, 93, 90, 94, 129, 133, 132] },
-  vision: { name: '视力', data: [80, 85, 88, 82, 90, 95, 92] }
+  emotion: { name: '情绪气象 (焦虑指数)', data: [45, 52, 48, 65, 80, 55, 42] },
+  stress: { name: '压力水平', data: [70, 75, 72, 85, 90, 78, 65] },
+  obesity: { name: '肥胖指数', data: [120, 132, 101, 134, 90, 230, 210] },
+  insomnia: { name: '睡眠障碍得分', data: [30, 35, 40, 55, 60, 45, 38] },
+  vision: { name: '视力保护', data: [80, 85, 88, 82, 90, 95, 92] }
 };
 
 const initChart = (tabName) => {
@@ -403,6 +409,7 @@ const generateMockData = () => {
     return lastName + firstName;
   };
 
+  const riskLevels = ['低', '中', '高'];
   for (let i = 1; i <= 50; i++) {
     data.push({
       reportId: `M${2023000 + i}`,
@@ -410,6 +417,7 @@ const generateMockData = () => {
       studentName: generateRandomName(),
       gender: i % 2 === 0 ? '女' : '男',
       age: 18 + (i % 5),
+      riskLevel: riskLevels[Math.floor(Math.random() * 3)],
       examDate: `2023-10-${(i % 30) + 1}`,
       hasSleepData: Math.random() > 0.3,
       hasExerciseData: Math.random() > 0.3,
@@ -418,6 +426,12 @@ const generateMockData = () => {
   }
   tableData.value = data;
 };
+
+const getWarningType = (level) => {
+    if (level === '高') return 'danger';
+    if (level === '中') return 'warning';
+    return 'success';
+}
 
 const pagedTableData = computed(() => {
   const start = (currentPage.value - 1) * pageSize.value;

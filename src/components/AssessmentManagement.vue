@@ -3,7 +3,10 @@
     <!-- Part 1: Group Trend Data Overview -->
     <el-card class="box-card overview-section">
       <template #header>
-        <span>群体心理健康趋势</span>
+        <div class="holographic-header">
+           <span>全息测评大厅 (Holographic Assessment)</span>
+           <el-button type="warning" @click="startConversationalTest">开启隐性对话测评</el-button>
+        </div>
       </template>
       <el-row :gutter="20" style="justify-content: space-evenly">
         <el-col :span="3" v-for="item in trendData" :key="item.name" class="trend-item">
@@ -17,13 +20,20 @@
     <el-card class="box-card list-section">
       <template #header>
         <div class="card-header">
-          <span>心理评估报告</span>
+           <span>身心感测动态档案 (一生一档)</span>
         </div>
       </template>
       <el-table :data="pagedTableData" style="width: 100%">
-        <el-table-column prop="reportId" label="报告编号" width="130"></el-table-column>
-        <el-table-column prop="studentId" label="学生学号" width="130"></el-table-column>
-        <el-table-column prop="studentName" label="学生姓名" width="100"></el-table-column>
+        <el-table-column prop="reportId" label="编号" width="100"></el-table-column>
+        <el-table-column prop="studentId" label="学号"></el-table-column>
+        <el-table-column prop="studentName" label="姓名" width="100"></el-table-column>
+        <el-table-column label="心灵预警" width="120" align="center">
+          <template #default="scope">
+            <el-tag :type="getWarningType(scope.row.riskLevel)" effect="dark" round>
+              {{ scope.row.riskLevel }} 风险
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="gender" label="性别" width="100"></el-table-column>
         <el-table-column prop="teacherName" label="评估教师" width="100"></el-table-column>
         <el-table-column prop="tool" label="评估工具" ></el-table-column>
@@ -158,6 +168,7 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue';
 import * as echarts from 'echarts';
+import { ElMessage } from 'element-plus';
 
 // Part 1: Group Trend Data Overview
 const trendData = ref([
@@ -244,6 +255,7 @@ const pageSize = ref(15);
 const generateMockData = () => {
   const data = [];
   const tools = ['SCL-90', 'SDS', 'SAS', 'EPQ'];
+  const riskLevels = ['低', '中', '高'];
   const mbtiTypes = ['INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP'];
   const lastNames = ['赵', '钱', '孙', '李', '周', '吴', '郑', '王', '冯', '陈', '褚', '卫', '蒋', '沈', '韩', '杨'];
   const firstNames = ['伟', '芳', '娜', '敏', '静', '丽', '强', '磊', '军', '洋', '勇', '杰', '秀英', '桂英'];
@@ -268,12 +280,23 @@ const generateMockData = () => {
       gender: i % 2 === 0 ? '女' : '男',
       teacherName: generateRandomName(),
       tool: generateRandomTools(),
+      riskLevel: riskLevels[Math.floor(Math.random() * 3)],
       mbti: mbtiTypes[i % mbtiTypes.length],
       testDate: `2023-10-${(i % 30) + 1}`,
     });
   }
   tableData.value = data;
 };
+
+const getWarningType = (level) => {
+    if (level === '高') return 'danger';
+    if (level === '中') return 'warning';
+    return 'success';
+}
+
+const startConversationalTest = () => {
+    ElMessage.success('正在为您启动 AI 对话式感测引擎 (匿名模式)...');
+}
 
 const pagedTableData = computed(() => {
   const start = (currentPage.value - 1) * pageSize.value;
@@ -324,6 +347,11 @@ onMounted(() => {
   color: #58d68d;
   font-size: 18px;
   font-weight: bold;
+}
+.holographic-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 .trend-item {
   display: flex;

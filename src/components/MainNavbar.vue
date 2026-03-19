@@ -12,19 +12,19 @@
     <ul class="nav-menu">
       <li class="nav-item" :class="{active: currentPath.startsWith('/home')}" @click="goNav('/home')">首页</li>
       <li class="nav-item" :class="{active: currentPath.startsWith('/booking-dashboard')}"
-          @click="goNav('/booking-dashboard')">预约看板
+          @click="goNav('/booking-dashboard')">专家咨询
       </li>
       <li class="nav-item" :class="{active: currentPath.startsWith('/assessment-management')}"
-          @click="goNav('/assessment-management')">心理评估
+          @click="goNav('/assessment-management')">全息测评大厅
       </li>
       <li class="nav-item" :class="{active: currentPath.startsWith('/medical-center')}" @click="goNav('/medical-center')">
-        健康体检
+        心灵状态感知
       </li>
       <li class="nav-item" :class="{active: currentPath.startsWith('/knowledge-base')}"
           @click="goNav('/knowledge-base')">知识库
       </li>
       <li class="nav-item" :class="{active: currentPath.startsWith('/student-dashboard')}"
-          @click="goNav('/student-dashboard')">进入安好
+          @click="goNav('/student-dashboard')">学生端
       </li>
     </ul>
     <div class="nav-user">
